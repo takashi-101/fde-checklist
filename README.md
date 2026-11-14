@@ -53,10 +53,12 @@ FDEは「現場に入る」ことが前提の職種ですが、閉域環境（�
 
 ## 根拠（学習）
 
-| 機能 | 裏付けになる学習（発行元・名称・発行日） | 照会先（Credly） |
-|---|---|---|
-| 生成AIの配置判定（`cloud-or-local.html`） | Amazon Web Services Training and Certification「Well-Architected Proficient」2025年5月7日 | https://www.credly.com/badges/02e7928f-cf12-4e2e-83c3-d47b12386eb8 |
-| 検収：外部に送信していないことの確認（フェーズ4） | Amazon Web Services Training and Certification「AWS Knowledge: Security Champion - Training Badge」2025年11月10日 | https://www.credly.com/badges/ddab077d-58eb-4807-bec1-69e5c6aeb9a5 |
+| 求められる力 | 機能 | 裏付けになる学習（発行元・名称・発行日） | 照会先（Credly） |
+|---|---|---|---|
+| クラウドと閉域の基盤 | 生成AIの配置判定（`cloud-or-local.html`） | Amazon Web Services Training and Certification「Well-Architected Proficient」2025年5月7日 | https://www.credly.com/badges/02e7928f-cf12-4e2e-83c3-d47b12386eb8 |
+| セキュリティ・ガバナンス | 検収：外部に送信していないことの確認（フェーズ4） | Amazon Web Services Training and Certification「AWS Knowledge: Security Champion - Training Badge」2025年11月10日 | https://www.credly.com/badges/ddab077d-58eb-4807-bec1-69e5c6aeb9a5 |
+
+「求められる力」の分け方は、[プロフィール](https://github.com/takashi-101) の「FDE・AXで求められる力と、その根拠」と同じです。
 
 ## ライセンス
 
