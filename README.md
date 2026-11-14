@@ -51,6 +51,13 @@ FDEは「現場に入る」ことが前提の職種ですが、閉域環境（�
 | 5. 成果（KPI） | 原典との照合による検収（check.py）、非送信の証跡（evidence.py）、実測値の記録 |
 | 再現性 | コード・手順・実測値の公開、SHA-256による文書・モデルの同一性確認、ハッシュチェーンの再検証（誰でも verify を再実行できる） |
 
+## 根拠（学習）
+
+| 機能 | 裏付けになる学習（発行元・名称・発行日） | 照会先（Credly） |
+|---|---|---|
+| 生成AIの配置判定（`cloud-or-local.html`） | Amazon Web Services Training and Certification「Well-Architected Proficient」2025年5月7日 | https://www.credly.com/badges/02e7928f-cf12-4e2e-83c3-d47b12386eb8 |
+| 検収：外部に送信していないことの確認（フェーズ4） | Amazon Web Services Training and Certification「AWS Knowledge: Security Champion - Training Badge」2025年11月10日 | https://www.credly.com/badges/ddab077d-58eb-4807-bec1-69e5c6aeb9a5 |
+
 ## ライセンス
 
 ライセンス：MIT（[LICENSE](LICENSE)）
