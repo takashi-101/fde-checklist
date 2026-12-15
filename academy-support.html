@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIエージェント開発研修 技術支援ジョブエイド（リモート支援編）</title>
+<style>
+  :root {
+    --bg: #f5f4f0; --card: #fff; --ink: #23211d; --sub: #6f6a60;
+    --line: #e2dfd8; --accent: #2f5d3a; --done: #eef4ee;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 16px; background: var(--bg); color: var(--ink);
+    font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+    line-height: 1.75; font-size: 15px;
+  }
+  main { max-width: 780px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .lead { color: var(--sub); font-size: 13px; margin: 0 0 20px; }
+  .bar-wrap { background: var(--line); border-radius: 999px; height: 10px; margin: 0 0 6px; }
+  .bar { background: var(--accent); border-radius: 999px; height: 10px; width: 0%; transition: width .2s; }
+  .bar-label { font-size: 12px; color: var(--sub); margin-bottom: 20px; }
+  section {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 18px 20px; margin-bottom: 14px;
+  }
+  h2 { font-size: 16px; margin: 0 0 4px; }
+  .why { font-size: 12.5px; color: var(--sub); margin: 0 0 10px; }
+  label.item {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 7px 8px; border-radius: 6px; cursor: pointer;
+  }
+  label.item:hover { background: var(--bg); }
+  label.item.done { background: var(--done); color: var(--sub); text-decoration: line-through; }
+  input[type=checkbox] { margin-top: 6px; accent-color: var(--accent); }
+  .note { font-size: 12.5px; color: var(--sub); display: block; text-decoration: none; }
+  textarea.memo {
+    width: 100%; min-height: 44px; margin-top: 10px; padding: 8px 10px;
+    font: inherit; font-size: 13px; border: 1px dashed var(--line);
+    border-radius: 6px; background: var(--bg); color: var(--ink); resize: vertical;
+  }
+  .toolbar { display: flex; gap: 10px; margin: 18px 0 30px; }
+  .toolbar button {
+    padding: 8px 18px; font: inherit; font-size: 13px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--card);
+  }
+  footer { color: var(--sub); font-size: 12px; margin-top: 8px; }
+  table.map { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.map th, table.map td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  table.map th { background: var(--bg); }
+  dl.faq dt { font-weight: 600; margin-top: 10px; }
+  dl.faq dd { margin: 2px 0 0 0; font-size: 13.5px; color: var(--ink); }
+  @media print {
+    body { background: #fff; padding: 0; }
+    section { border: 1px solid #999; break-inside: avoid; }
+    .toolbar, .bar-wrap, .bar-label { display: none; }
+    textarea.memo { border: 1px solid #999; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>AIエージェント開発研修 技術支援ジョブエイド</h1>
+  <p class="lead">リモート支援編 — 社内研修の受講者が作るAIエージェントを、外部の支援者がリモートで支えるための確認手順。
+  チェック状態とメモはこのブラウザ内にだけ保存されます（外部送信なし）。</p>
+
+  <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+  <div class="bar-label" id="barLabel"></div>
+
+  <section data-phase="a0">
+    <h2>0. 研修開始前 — 支援の範囲とリモートの回し方</h2>
+    <p class="why">なぜ先か: 技術支援はリモート中心で行うため、どこまでを誰が、どの手段で、どの速さで受けるかを先に決めておかないと、受講者の質問が講師と支援者の間で迷子になる。</p>
+    <label class="item"><input type="checkbox" data-k="a0-1"><span>研修本体（講義・演習の進行）と技術支援（受講者の試作への助言・レビュー）の分担を、主催者・講師と確認した</span></label>
+    <label class="item"><input type="checkbox" data-k="a0-2"><span>受講者がエージェントを作る環境と、作ったものを公開できる範囲（自分だけ・チーム内・全社）を、主催者の管理者に確認した<span class="note">権限が足りないと、演習の当日に公開や共有で止まる</span></span></label>
+    <label class="item"><input type="checkbox" data-k="a0-3"><span>受講者が入れてよいデータの区分を決めた（見本データだけか、業務の文書も使うか。個人情報は入れない、など）</span></label>
+    <label class="item"><input type="checkbox" data-k="a0-4"><span>質問の受け方を決めた（チャットでの随時の質問、週1回のオンライン相談の時間、提出物のレビュー）と、返答の目安</span></label>
+    <label class="item"><input type="checkbox" data-k="a0-5"><span>現地での対応が要る場面（キックオフ、成果発表など）を、事前に相談して決めた<span class="note">決めていない場面は、リモートで対応する前提にする</span></span></label>
+    <textarea class="memo" data-k="a0-memo" placeholder="メモ"></textarea>
+  </section>
+
+  <section data-phase="a1">
+    <h2>1. ユースケース選びのレビュー</h2>
+    <p class="why">なぜ重要か: 研修のエージェントが業務で使われないまま終わる原因の多くは、作り方ではなく「何に使うか」の選び方にある。</p>
+    <label class="item"><input type="checkbox" data-k="a1-1"><span>「誰の・どの業務の・何を減らすか」が1文で書けている</span></label>
+    <label class="item"><input type="checkbox" data-k="a1-2"><span>効果の測り方が決まっている（かかる時間、問い合わせの件数、人に回った割合など）</span></label>
+    <label class="item"><input type="checkbox" data-k="a1-3"><span>エージェントに任せる部分と、人が判断する部分が分かれている</span></label>
+    <label class="item"><input type="checkbox" data-k="a1-4"><span>個人情報や機密を扱うかを確かめ、扱うなら研修の範囲で扱ってよいかを主催者に確認した</span></label>
+    <label class="item"><input type="checkbox" data-k="a1-5"><span>研修の期間で作り切れる小さな範囲に絞られている<span class="note">広げるのは、業務で使われ始めてからにする</span></span></label>
+    <textarea class="memo" data-k="a1-memo" placeholder="メモ"></textarea>
+  </section>
+
+  <section data-phase="a2">
+    <h2>2. 設計のレビュー</h2>
+    <p class="why">なぜ重要か: 試作の前に設計を見ておくと、作り直しを減らせる。受講者が詰まりやすいのは、答えられないときの動きと、知識源の扱い。</p>
+    <label class="item"><input type="checkbox" data-k="a2-1"><span>指示（エージェントの役割、答え方、してはいけないこと）が書かれている</span></label>
+    <label class="item"><input type="checkbox" data-k="a2-2"><span>知識源（答えの根拠にする文書やサイト）が特定され、更新する担当と頻度が決まっている</span></label>
+    <label class="item"><input type="checkbox" data-k="a2-3"><span>外部への操作（申請の登録、メールの送信など）は必要最小限で、書き込みや送信の前に人の確認がある</span></label>
+    <label class="item"><input type="checkbox" data-k="a2-4"><span>答えられないときの動きが決まっている（答えを作らずに人に渡す、担当の窓口を案内する）</span></label>
+    <label class="item"><input type="checkbox" data-k="a2-5"><span>決まった手順で進める会話（申請の受付など）を、生成AIに任せずにどこで固定するかが決まっている</span></label>
+    <label class="item"><input type="checkbox" data-k="a2-6"><span>会話の記録をどこに残し、誰が見るかが決まっている</span></label>
+    <textarea class="memo" data-k="a2-memo" placeholder="メモ"></textarea>
+  </section>
+
+  <section data-phase="a3">
+    <h2>3. 試作の確認（テスト）</h2>
+    <p class="why">なぜ重要か: 「それらしく答えた」は確認にならない。根拠と見比べ、答えてはいけない質問で止まることまで確かめる。</p>
+    <label class="item"><input type="checkbox" data-k="a3-1"><span>テスト用の質問の一覧を作った（よくある質問、答えが境目になる質問、答えてはいけない質問）</span></label>
+    <label class="item"><input type="checkbox" data-k="a3-2"><span>回答を、知識源の該当箇所と見比べた<span class="note">根拠の無い数字・日付・窓口名がないかを特に見る</span></span></label>
+    <label class="item"><input type="checkbox" data-k="a3-3"><span>答えてはいけない質問で、答えを作らずに人に渡せることを確かめた</span></label>
+    <label class="item"><input type="checkbox" data-k="a3-4"><span>同じ質問を何度か繰り返し、答えの揺れを見た</span></label>
+    <label class="item"><input type="checkbox" data-k="a3-5"><span>確認の結果と、直した点を記録に残した</span></label>
+    <textarea class="memo" data-k="a3-memo" placeholder="メモ"></textarea>
+  </section>
+
+  <section data-phase="a4">
+    <h2>4. 業務で使い始めてよいかの判定</h2>
+    <p class="why">なぜ重要か: 研修の成果物は、業務の持ち主が決まらないまま公開されると、誰も直さないまま古くなる。</p>
+    <label class="item"><input type="checkbox" data-k="a4-1"><span>業務の持ち主（直す責任を持つ人）が決まっている</span></label>
+    <label class="item"><input type="checkbox" data-k="a4-2"><span>使える人の範囲が決まっている</span></label>
+    <label class="item"><input type="checkbox" data-k="a4-3"><span>利用の状況（使われた回数、人に回った割合）を見る担当と頻度が決まっている</span></label>
+    <label class="item"><input type="checkbox" data-k="a4-4"><span>知識源の更新が止まったときの扱い（公開を止める、注意書きを出す）が決まっている</span></label>
+    <label class="item"><input type="checkbox" data-k="a4-5"><span>止めるとき・元に戻すときの手順が書かれている</span></label>
+    <textarea class="memo" data-k="a4-memo" placeholder="メモ"></textarea>
+  </section>
+
+  <section data-phase="a5">
+    <h2>5. 研修後の引き継ぎ</h2>
+    <p class="why">なぜ重要か: 技術支援が終わった後も、主催者が自分たちで次の研修と運用を回せる状態にする。</p>
+    <label class="item"><input type="checkbox" data-k="a5-1"><span>受講者が作ったエージェントの一覧（名前、業務、持ち主、公開の範囲、状態）を主催者に渡した</span></label>
+    <label class="item"><input type="checkbox" data-k="a5-2"><span>下の「つまずき集」に、この研修で出た質問と答え方を足して渡した</span></label>
+    <label class="item"><input type="checkbox" data-k="a5-3"><span>次の研修で直す点（教材、演習の題材、環境の準備）を主催者と確認した</span></label>
+    <textarea class="memo" data-k="a5-memo" placeholder="メモ"></textarea>
+  </section>
+
+  <section>
+    <h2>つまずき集（受講者からよく出る質問と、確かめ方）</h2>
+    <p class="why">研修ごとに足していく。答え方は、ツールに依らず共通の確かめ方で書く。</p>
+    <dl class="faq">
+      <dt>知識源に入れた文書があるのに、そこから答えてくれない</dt>
+      <dd>まず、その文書が知識源として読み込まれ終わっているかを確かめる。次に、質問の言葉と文書の言葉が大きく違っていないか（略称・正式名称など）を見る。表や画像の中の文字は読み取られにくいことがあるため、本文の文章に書かれているかも確かめる。</dd>
+      <dt>同じ質問なのに、聞くたびに答えが少し違う</dt>
+      <dd>生成AIの答えは揺れるものとして扱う。揺れて困る答え（金額・期限・手続き）は、決まった文言を知識源に置き、その文言から答えるよう指示に書く。それでも揺れる部分は、人が確かめる手順に入れる。</dd>
+      <dt>範囲の外の質問にも答えてしまう</dt>
+      <dd>指示に「答えてよい範囲」と「範囲の外のときの答え方（担当の窓口を案内する、など）」を書く。テストの質問の一覧に、範囲の外の質問を必ず入れて確かめる。</dd>
+      <dt>自分では動くのに、同僚に使ってもらえない</dt>
+      <dd>公開と共有の範囲が、自分だけになっていないかを確かめる。広げる権限が受講者にない場合は、研修の主催者（管理者）に依頼する。</dd>
+      <dt>業務の文書に個人情報が混ざっていて、入れてよいか分からない</dt>
+      <dd>判断は受講者ではなく、研修の開始前に決めたデータの区分に従う。決まっていなければ、個人情報を除いた見本の文書で作る。</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Microsoft Copilot Studio の場合の対応</h2>
+    <p class="why">上の確認項目は特定のツールに依らない言葉で書いている。Copilot Studio で作る研修では、次の機能に当たる（エージェントの一覧だけは、Copilot Studio の外の管理画面にある）。</p>
+    <table class="map">
+      <tr><th>このジョブエイドの言葉</th><th>Copilot Studio で見る場所</th></tr>
+      <tr><td>指示</td><td>エージェントの指示（役割と答え方の説明）</td></tr>
+      <tr><td>知識源</td><td>ナレッジ（ナレッジ ソース）</td></tr>
+      <tr><td>外部への操作</td><td>ツール（ワークフローなど）</td></tr>
+      <tr><td>決まった流れの会話</td><td>トピック</td></tr>
+      <tr><td>テスト用の質問の一覧</td><td>評価（テスト セット）。試しに話しかけるのはテストパネル</td></tr>
+      <tr><td>利用の状況</td><td>分析（アナリティクス）</td></tr>
+      <tr><td>エージェントの一覧</td><td>Power Platform 管理センターのエージェントの一覧（インベントリ）</td></tr>
+    </table>
+    <p class="why" style="margin-top:8px">機能の名前と画面は更新されることがある。研修の前に、受講者が使う環境の画面で確かめる。</p>
+  </section>
+
+  <div class="toolbar">
+    <button id="printBtn">印刷（PDF保存）</button>
+    <button id="resetBtn">チェックを全消去</button>
+  </div>
+
+  <footer>
+    社内研修でAIエージェントを作る受講者を、外部の支援者がリモート中心で支える場面を想定した確認手順。現地での対応は、事前に相談して決める前提にしている。
+    答えを作らずに人へ渡す設計の考え方は <a href="https://github.com/takashi-101/madoguchi-kaito/blob/main/docs/first-response-design.md">窓口一次対応エージェントの設計書</a>、エージェントの行動記録の見直しは <a href="https://github.com/takashi-101/agent-trace-review">agent-trace-review</a> を参照。
+    このファイルは単一HTMLで、外部リソースの読み込み・外部送信はありません。
+  </footer>
+</main>
+<script>
+  const KEY = "fde-academy-support-v1";
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+
+  const boxes = document.querySelectorAll("input[type=checkbox]");
+  const memos = document.querySelectorAll("textarea.memo");
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function refresh() {
+    let done = 0;
+    boxes.forEach(b => {
+      b.checked = !!state[b.dataset.k];
+      b.closest("label").classList.toggle("done", b.checked);
+      if (b.checked) done++;
+    });
+    const pct = Math.round(done / boxes.length * 100);
+    document.getElementById("bar").style.width = pct + "%";
+    document.getElementById("barLabel").textContent =
+      done + " / " + boxes.length + " 完了（" + pct + "%）";
+  }
+
+  boxes.forEach(b => b.addEventListener("change", () => {
+    state[b.dataset.k] = b.checked; save(); refresh();
+  }));
+  memos.forEach(m => {
+    m.value = state[m.dataset.k] || "";
+    m.addEventListener("input", () => { state[m.dataset.k] = m.value; save(); });
+  });
+
+  document.getElementById("printBtn").addEventListener("click", () => window.print());
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (confirm("チェックとメモを全て消去しますか？")) {
+      state = {}; save();
+      memos.forEach(m => m.value = "");
+      refresh();
+    }
+  });
+
+  refresh();
+</script>
+</body>
+</html>
