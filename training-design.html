@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生成AI研修 ADDIE設計キット</title>
+<style>
+  :root {
+    --bg: #f5f4f0; --card: #fff; --ink: #23211d; --sub: #6f6a60;
+    --line: #e2dfd8; --accent: #2f5d3a; --done: #eef4ee; --warn: #8a5a00;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 16px; background: var(--bg); color: var(--ink);
+    font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+    line-height: 1.75; font-size: 15px;
+  }
+  main { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .lead { color: var(--sub); font-size: 13px; margin: 0 0 16px; }
+  .bar-wrap { background: var(--line); border-radius: 999px; height: 10px; margin: 0 0 6px; }
+  .bar { background: var(--accent); border-radius: 999px; height: 10px; width: 0%; transition: width .2s; }
+  .bar-label { font-size: 12px; color: var(--sub); margin-bottom: 16px; }
+  section {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 18px 20px; margin-bottom: 14px;
+  }
+  h2 { font-size: 17px; margin: 0 0 4px; }
+  h3 { font-size: 14px; margin: 16px 0 6px; }
+  .why { font-size: 12.5px; color: var(--sub); margin: 0 0 10px; }
+  .tag { display: inline-block; font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; margin-left: 6px; color: var(--sub); vertical-align: middle; }
+  label.item {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 6px 8px; border-radius: 6px; cursor: pointer;
+  }
+  label.item:hover { background: var(--bg); }
+  label.item.done { background: var(--done); color: var(--sub); }
+  input[type=checkbox] { margin-top: 6px; accent-color: var(--accent); }
+  .note { font-size: 12.5px; color: var(--sub); display: block; }
+  .field { margin: 8px 0; }
+  .field > span { display: block; font-size: 13px; font-weight: 600; }
+  .field small { color: var(--sub); font-weight: 400; }
+  input[type=text], input[type=date], input[type=number], textarea, select {
+    width: 100%; padding: 7px 9px; font: inherit; font-size: 14px;
+    border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink);
+  }
+  input[type=number] { width: 90px; }
+  textarea { min-height: 56px; resize: vertical; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--bg); font-weight: 600; }
+  td textarea { min-height: 44px; font-size: 13px; }
+  .eg { font-size: 12px; color: var(--sub); margin-top: 4px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 18px; }
+  .toolbar button, .toolbar select {
+    width: auto; padding: 7px 14px; font: inherit; font-size: 13px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--card);
+  }
+  .toolbar .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .row .field { flex: 1 1 180px; }
+  .gap { border-left: 3px solid var(--warn); padding: 6px 10px; background: #fbf6ec; font-size: 13px; margin: 8px 0 10px; }
+  #msg { font-size: 12.5px; color: var(--accent); min-height: 1em; }
+  footer { color: var(--sub); font-size: 12px; margin-top: 8px; }
+  footer a { color: var(--accent); }
+  @media print {
+    body { background: #fff; padding: 0; }
+    section { border: 1px solid #999; break-inside: avoid; }
+    .toolbar, .bar-wrap, .bar-label, #msg { display: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>生成AI研修 ADDIE設計キット</h1>
+  <p class="lead">業務で生成AIを使う研修を、分析・設計・開発・実施・評価（ADDIE）の順に組み立てるための記入用シートです。
+  道具を「Microsoft 365 Copilot」と「Claude Cowork」で切り替えると、記入例と確認項目が入れ替わります。
+  入力とチェックはこのブラウザ内にだけ保存されます（外部送信なし）。</p>
+
+  <div class="toolbar">
+    <label for="tool" style="font-size:13px">研修で扱う道具</label>
+    <select id="tool">
+      <option value="m365">Microsoft 365 Copilot</option>
+      <option value="cowork">Claude Cowork</option>
+    </select>
+    <button id="sampleBtn">見本を読み込む</button>
+    <button id="mdBtn" class="primary">Markdownで書き出す</button>
+    <button id="printBtn">印刷（PDF保存）</button>
+    <button id="resetBtn">全消去</button>
+  </div>
+  <div id="msg"></div>
+
+  <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+  <div class="bar-label" id="barLabel"></div>
+
+  <!-- 1 分析 -->
+  <section data-stage="A">
+    <h2>1. 分析（Analysis）<span class="tag">誰に・何のために</span></h2>
+    <p class="why">研修の仕様書は、研修計画書・資料・アンケート・報告書の期限は細かく決めていても、受講者の事前のニーズ把握までは求めていないことがあります。ここを空けたまま設計に入ると、受講者の業務とつながらない研修になります。</p>
+    <div class="row">
+      <label class="field"><span>研修名</span><input type="text" data-k="a-name"></label>
+      <label class="field"><span>主催・発注者</span><input type="text" data-k="a-owner"></label>
+    </div>
+    <label class="field"><span>受講者 <small>人数・職位・ふだんの業務・生成AIの利用経験</small></span><textarea data-k="a-learners"></textarea></label>
+    <label class="field"><span>業務上の困りごと <small>業務の棚卸しから、時間や手間がかかっている作業を書き出す</small></span><textarea data-k="a-pain"></textarea></label>
+    <label class="field"><span>研修で扱う業務 <small>3つまでに絞る</small></span><textarea data-k="a-tasks"></textarea></label>
+    <label class="field"><span>使える環境 <small>ライセンス、ネットワーク、外部との連携の可否</small></span><textarea data-k="a-env"></textarea>
+      <div class="eg" data-eg="env"></div></label>
+    <label class="field"><span>扱ってよい情報の区分 <small>研修で入力してよい情報・いけない情報</small></span><textarea data-k="a-data"></textarea></label>
+    <h3>確認</h3>
+    <label class="item"><input type="checkbox" data-k="a-c1"><span>受講者への事前調査を行った（アンケートまたは聞き取り）<span class="note">「何を聞きたいか」「どの作業に困っているか」を受講者本人の言葉で集める</span></span></label>
+    <label class="item"><input type="checkbox" data-k="a-c2"><span>使える環境と、扱ってよい情報の区分を、主催者の管理者に文書で確かめた</span></label>
+    <label class="item"><input type="checkbox" data-k="a-c3"><span>研修の効果を何で測るかを、主催者と分析の段階で決めた（5. 評価の表につながる）</span></label>
+    <label class="item"><input type="checkbox" data-k="a-c4" data-tool="m365"><span>受講者にMicrosoft 365 Copilotのライセンスが割り当てられているか、無償のCopilot Chatだけかを確かめた</span></label>
+    <label class="item"><input type="checkbox" data-k="a-c5" data-tool="cowork"><span>受講者がデスクトップアプリを入れられるか、Coworkに読ませてよいフォルダはどこかを確かめた</span></label>
+  </section>
+
+  <!-- 2 設計 -->
+  <section data-stage="D1">
+    <h2>2. 設計（Design）<span class="tag">何ができるようになるか</span></h2>
+    <p class="why">到達目標は、受講者を主語にして、見て確かめられる動詞（〜できる）で書きます。目標がそのまま評価の項目になります。下の4行は、Rick Dakan、Joseph Feller と Anthropic による AI Fluency Framework（4つのD）を枠組みに使っています。</p>
+    <table>
+      <tr><th style="width:24%">観点</th><th>到達目標（受講者が〜できる）</th></tr>
+      <tr><td>任せる<br><small>Delegation：何をAIに任せ、何を自分でやるかを決める</small></td><td><textarea data-k="d-g1"></textarea><div class="eg" data-eg="g1"></div></td></tr>
+      <tr><td>伝える<br><small>Description：目的・形・相手を明確に伝える</small></td><td><textarea data-k="d-g2"></textarea><div class="eg" data-eg="g2"></div></td></tr>
+      <tr><td>見極める<br><small>Discernment：出てきたものの正しさと使いどころを判断する</small></td><td><textarea data-k="d-g3"></textarea><div class="eg" data-eg="g3"></div></td></tr>
+      <tr><td>責任を持つ<br><small>Diligence：使った結果に責任を持つ</small></td><td><textarea data-k="d-g4"></textarea><div class="eg" data-eg="g4"></div></td></tr>
+    </table>
+    <h3>構成</h3>
+    <div class="row">
+      <label class="field"><span>回数</span><input type="text" data-k="d-count"></label>
+      <label class="field"><span>1回の時間</span><input type="text" data-k="d-time"></label>
+      <label class="field"><span>形式 <small>対面・オンライン・録画</small></span><input type="text" data-k="d-form"></label>
+    </div>
+    <label class="field"><span>各回の題材 <small>1回に1つの題材。回ごとに何ができるようになるかを書く</small></span><textarea data-k="d-plan" style="min-height:80px"></textarea></label>
+    <h3>受講者の意欲の設計（ARCSモデル）</h3>
+    <label class="item"><input type="checkbox" data-k="d-c1"><span>注意：冒頭で、受講者の業務で実際に起きている場面を見せる</span></label>
+    <label class="item"><input type="checkbox" data-k="d-c2"><span>関連性：題材は、分析で集めた困りごとから選んでいる</span></label>
+    <label class="item"><input type="checkbox" data-k="d-c3"><span>自信：研修の後に一人で試せる手順書を渡す</span></label>
+    <label class="item"><input type="checkbox" data-k="d-c4"><span>満足：研修中に、自分の業務で1つ作れたという実感が残る</span></label>
+  </section>
+
+  <!-- 3 開発 -->
+  <section data-stage="D2">
+    <h2>3. 開発（Development）<span class="tag">教材と期限</span></h2>
+    <p class="why">提出の期限から逆算して作ります。下の日数の初期値は、自治体の研修委託の仕様書にある例（研修計画書は最初の研修の30日前、研修資料は遅くとも開講の2週間前、アンケート結果は研修実施後1週間以内）です。このキットでは資料とアンケートの期限を各回に当てはめています。実際の期限は契約で決まるので、書き換えて使います。</p>
+    <div class="row">
+      <label class="field"><span>各回の実施日 <small>1行に1日（例 2027-06-10）</small></span><textarea data-k="v-dates" style="min-height:70px"></textarea></label>
+      <label class="field"><span>計画書（初回の何日前）</span><input type="number" data-k="v-plan" min="0"></label>
+      <label class="field"><span>資料（各回の何日前）</span><input type="number" data-k="v-slide" min="0"></label>
+      <label class="field"><span>アンケート結果（各回の何日後）</span><input type="number" data-k="v-survey" min="0"></label>
+    </div>
+    <table id="sched"><tr><th>期限</th><th>提出するもの</th></tr></table>
+    <h3>教材の部品</h3>
+    <label class="item"><input type="checkbox" data-k="v-c1"><span>スライド（文字を減らし、操作は画面で見せる）</span></label>
+    <label class="item"><input type="checkbox" data-k="v-c2"><span>研修の後に一人で試せる手順書（1つの作業を、最初から最後まで）</span></label>
+    <label class="item"><input type="checkbox" data-k="v-c3"><span>演習の題材は架空のデータで作り、個人情報や実在の案件を入れない</span></label>
+    <label class="item"><input type="checkbox" data-k="v-c4"><span>事前テストと事後テストを、同じ観点・別の場面の組（平行形式）で作った</span></label>
+    <label class="item"><input type="checkbox" data-k="v-c5"><span>色だけで意味を区別しない（赤と緑の組み合わせを避ける）</span></label>
+    <label class="item"><input type="checkbox" data-k="v-c6" data-tool="m365"><span>演習は受講者と同じ種類のライセンスの画面で作った（Copilot Chatと Microsoft 365 Copilot では使える範囲が違う）</span></label>
+    <label class="item"><input type="checkbox" data-k="v-c7" data-tool="cowork"><span>演習用のフォルダ（架空のファイルだけを入れたもの）を配れる形にした</span></label>
+  </section>
+
+  <!-- 4 実施 -->
+  <section data-stage="I">
+    <h2>4. 実施（Implementation）<span class="tag">教えて、記録する</span></h2>
+    <p class="why">当日の進行に加えて、研修の間の質問の受け方と記録を決めておきます。記録は5. 評価と次の研修の改善に使います。</p>
+    <label class="item"><input type="checkbox" data-k="i-c1"><span>研修の間の質問の受け方を決めた（チャット、定期の相談の時間、メール）と、記録の残し方</span></label>
+    <label class="item"><input type="checkbox" data-k="i-c2"><span>欠席者が後から見られるよう、録画を共有する</span></label>
+    <label class="item"><input type="checkbox" data-k="i-c3"><span>演習で詰まった人を見つける方法を決めた（画面共有、チャットへの一言など）</span></label>
+    <label class="item"><input type="checkbox" data-k="i-c4" data-tool="m365"><span>当日の開始前に、受講者の画面でCopilotが表示されるかを確かめる</span></label>
+    <label class="item"><input type="checkbox" data-k="i-c5" data-tool="cowork"><span>当日の開始前に、受講者がCoworkで演習用フォルダを開けるかを確かめる</span></label>
+    <h3>実施の記録</h3>
+    <table>
+      <tr><th style="width:18%">日付・回</th><th style="width:12%">参加</th><th>出た質問・詰まったところ</th><th>次回への直し</th></tr>
+      <tr><td><input type="text" data-k="i-r1d"></td><td><input type="text" data-k="i-r1n"></td><td><textarea data-k="i-r1q"></textarea></td><td><textarea data-k="i-r1f"></textarea></td></tr>
+      <tr><td><input type="text" data-k="i-r2d"></td><td><input type="text" data-k="i-r2n"></td><td><textarea data-k="i-r2q"></textarea></td><td><textarea data-k="i-r2f"></textarea></td></tr>
+      <tr><td><input type="text" data-k="i-r3d"></td><td><input type="text" data-k="i-r3n"></td><td><textarea data-k="i-r3q"></textarea></td><td><textarea data-k="i-r3f"></textarea></td></tr>
+    </table>
+  </section>
+
+  <!-- 5 評価 -->
+  <section data-stage="E">
+    <h2>5. 評価（Evaluation）<span class="tag">効果を測る</span></h2>
+    <p class="why">研修の仕様書が「研修全体の効果測定」を求めながら、その方法を受託者の提案に任せていることがあります。研修評価の定番であるカークパトリックの4段階（反応・学習・行動・成果）に分けて、何を・いつ・誰が測るかを決めます。</p>
+    <div class="gap">満足度のアンケートだけでは「反応」しか測れません。「行動」と「成果」は研修が終わってから測るため、分析の段階で主催者と測り方を決めておきます。</div>
+    <table>
+      <tr><th style="width:14%">段階</th><th>何を測るか</th><th style="width:20%">いつ</th><th style="width:18%">誰が</th></tr>
+      <tr><td>反応</td><td><textarea data-k="e-1w"></textarea></td><td><input type="text" data-k="e-1t"></td><td><input type="text" data-k="e-1p"></td></tr>
+      <tr><td>学習（理解）</td><td><textarea data-k="e-2w"></textarea><div class="eg">事前テストと事後テスト（平行形式）の差で測る</div></td><td><input type="text" data-k="e-2t"></td><td><input type="text" data-k="e-2p"></td></tr>
+      <tr><td>行動</td><td><textarea data-k="e-3w"></textarea><div class="eg" data-eg="e3"></div></td><td><input type="text" data-k="e-3t"></td><td><input type="text" data-k="e-3p"></td></tr>
+      <tr><td>成果</td><td><textarea data-k="e-4w"></textarea><div class="eg">業務の時間・件数の見込み（定量）と、職場の変化（定性）に分けて書く</div></td><td><input type="text" data-k="e-4t"></td><td><input type="text" data-k="e-4p"></td></tr>
+    </table>
+    <h3>演習の提出物の採点（ルーブリック）</h3>
+    <p class="why">観点は2. 設計の到達目標（4つのD）と同じものを使い、それぞれ3段階で採点します。</p>
+    <table>
+      <tr><th style="width:16%">観点</th><th>できている</th><th>一部できている</th><th>まだできていない</th></tr>
+      <tr><td>任せる</td><td><textarea data-k="e-r1a"></textarea></td><td><textarea data-k="e-r1b"></textarea></td><td><textarea data-k="e-r1c"></textarea></td></tr>
+      <tr><td>伝える</td><td><textarea data-k="e-r2a"></textarea></td><td><textarea data-k="e-r2b"></textarea></td><td><textarea data-k="e-r2c"></textarea></td></tr>
+      <tr><td>見極める</td><td><textarea data-k="e-r3a"></textarea></td><td><textarea data-k="e-r3b"></textarea></td><td><textarea data-k="e-r3c"></textarea></td></tr>
+      <tr><td>責任を持つ</td><td><textarea data-k="e-r4a"></textarea></td><td><textarea data-k="e-r4b"></textarea></td><td><textarea data-k="e-r4c"></textarea></td></tr>
+    </table>
+    <label class="field"><span>次の研修への改善</span><textarea data-k="e-next"></textarea></label>
+    <label class="item"><input type="checkbox" data-k="e-c1"><span>各回のアンケート結果を期限までに主催者へ出した</span></label>
+    <label class="item"><input type="checkbox" data-k="e-c2"><span>行動と成果の測定を、研修の終了後に実施する段取りを主催者と決めた</span></label>
+    <label class="item"><input type="checkbox" data-k="e-c3"><span>実施報告書に、4段階それぞれの結果と次回への改善を書いた</span></label>
+  </section>
+
+  <footer>
+    分析の段階の注記と開発の段階の期限の初期値は、福岡市の研修委託の提案仕様書（<a href="https://www.city.fukuoka.lg.jp/soki/kenshucenter/business/documents/04_R8shiryou3_teianshiyousyo.pdf">DX推進リーダー育成研修等業務委託</a>、令和8年度）の記載を例にしています。
+    到達目標の4つの観点は、Rick Dakan、Joseph Feller と Anthropic による <a href="https://www.anthropic.com/ai-fluency/overview">AI Fluency Framework</a> の4つのD（Delegation・Description・Discernment・Diligence）の名前を使い、説明は独自の言葉で書いています。
+    このファイルは単一HTMLで、外部リソースの読み込み・外部送信はありません。
+  </footer>
+</main>
+<script>
+  const KEY = "fde-training-design-v1";
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  const EG = {
+    m365: {
+      env: "例：Microsoft 365 は導入済み。受講者20名には Microsoft 365 Copilot のライセンスを割り当て済み（ほかの職員は無償の Copilot Chat のみ）。外部サービスとの連携は不可。",
+      g1: "例：Teams会議の文字起こしからの議事録の下書きはCopilotに任せ、決定事項と期限は自分で確かめる、と分けて説明できる。",
+      g2: "例：議事録の下書きを頼むとき、会議の目的・残したい項目・読み手を1回の指示に入れて書ける。",
+      g3: "例：下書きの決定事項・数字・担当者名を文字起こしと見比べて、誤りを見つけて直せる。",
+      g4: "例：Copilotに入力してよい情報といけない情報を、組織の規程に沿って分けられる。",
+      e3: "例：研修の1か月後に、Copilotで作った議事録の下書きを1件提出してもらい、見比べの跡（直した箇所）があるかを見る。",
+      plan: "第1回：会議録の下書きを頼む（任せる・伝える）\n第2回：下書きを文字起こしと見比べて直す（見極める）\n第3回：入力してよい情報の線引きと、自分の業務での試作の発表（責任を持つ）",
+      e4: "会議録の作成時間の見込み（会議1回あたり半日から何時間になったか）と、職場で使い始めた人数"
+    },
+    cowork: {
+      env: "例：Claude のチームプランを契約済み。受講者全員の端末にデスクトップアプリを入れられる。Coworkに読ませてよいのは共有フォルダの「研修用」だけ。",
+      g1: "例：各課から届いた照会への回答ファイルを読ませて取りまとめ表を作る作業はCoworkに任せ、数字と期限の照合は自分でやる、と分けて説明できる。",
+      g2: "例：作業の目的・入力するフォルダ・出来上がりの形（列の並び）を指示に入れて書ける。",
+      g3: "例：Coworkが作った取りまとめ表を元の回答ファイルと突き合わせ、漏れと誤りを見つけて直せる。",
+      g4: "例：Coworkに読ませてよいフォルダと読ませてはいけないフォルダを、組織の規程に沿って分けられる。",
+      e3: "例：研修の1か月後に、Coworkで作った取りまとめ表と、元の回答ファイルと照合した記録を1件提出してもらう。",
+      plan: "第1回：回答の取りまとめ表をCoworkに作らせる（任せる・伝える）\n第2回：取りまとめ表を元の回答ファイルと照合して直す（見極める）\n第3回：読ませてよいフォルダの線引きと、自分の業務での試作の発表（責任を持つ）",
+      e4: "回答の取りまとめにかかる時間の見込み（照会1件あたり何時間になったか）と、職場で使い始めた人数"
+    }
+  };
+
+  const SAMPLE = {
+    "a-name": "係長級向け 生成AI活用研修（架空市・見本）",
+    "a-owner": "架空市 総務部 人事課（研修担当）",
+    "a-learners": "各課の係長級 20名。文書作成と会議の取りまとめが多い。生成AIを業務で使ったことがある人は事前調査で4名。",
+    "a-pain": "会議録の作成に会議1回あたり半日かかる。課をまたぐ照会文書の作成と回答の取りまとめに手間がかかる。",
+    "a-tasks": "1. 会議録の下書き\n2. 照会文書の下書き\n3. 回答の取りまとめ表の作成",
+    "a-env": "",
+    "a-data": "研修では架空の会議録と照会文書だけを使う。住民の個人情報、非公開の案件は入力しない。",
+    "d-g1": "", "d-g2": "", "d-g3": "", "d-g4": "",
+    "d-count": "全3回", "d-time": "1回2時間", "d-form": "オンライン（録画あり）",
+    "v-dates": "2027-06-10\n2027-06-24\n2027-07-08",
+    "v-plan": "30", "v-slide": "14", "v-survey": "7",
+    "e-1w": "各回の満足度と、分かりにくかった箇所（アンケート）", "e-1t": "各回の直後", "e-1p": "講師",
+    "e-2w": "4つのDの観点ごとの正答の変化", "e-2t": "第1回の冒頭と第3回の最後", "e-2p": "講師",
+    "e-3w": "", "e-3t": "研修の1か月後", "e-3p": "受講者の上司と講師",
+"e-4t": "研修の3か月後", "e-4p": "主催者（人事課）",
+    "e-r1a": "任せる作業と自分でやる作業を、理由とあわせて分けている", "e-r1b": "分けているが理由がない", "e-r1c": "すべて任せている、または任せていない",
+    "e-r2a": "目的・形・読み手が指示に入っている", "e-r2b": "1つか2つが入っている", "e-r2c": "作業の名前だけを書いている",
+    "e-r3a": "誤りを見つけて直し、直した箇所を示している", "e-r3b": "見比べているが直しが不十分", "e-r3c": "出てきたものをそのまま使っている",
+    "e-r4a": "入力した情報が区分に沿っていることを説明できる", "e-r4b": "区分は守っているが説明できない", "e-r4c": "入力してはいけない情報を入れている",
+    "e-next": ""
+  };
+
+  const tool = document.getElementById("tool");
+  const fields = () => document.querySelectorAll("[data-k]");
+
+  function applyTool() {
+    const t = tool.value;
+    document.querySelectorAll("[data-eg]").forEach(el => {
+      const v = EG[t][el.dataset.eg]; el.textContent = v || "";
+    });
+    document.querySelectorAll("[data-tool]").forEach(el => {
+      const lab = el.closest("label");
+      lab.style.display = (el.dataset.tool === t) ? "" : "none";
+    });
+    state.__tool = t; save(); refresh(); sched();
+    if (state.__sample && state.__sample !== t) msg("入力欄には、切り替える前の道具の見本が残っています。この道具の見本にするには「見本を読み込む」を押してください。");
+    else if (state.__sample) msg("");
+  }
+
+  function load() {
+    fields().forEach(el => {
+      const k = el.dataset.k;
+      if (el.type === "checkbox") el.checked = !!state[k];
+      else el.value = state[k] != null ? state[k] : "";
+    });
+    if (state.__tool) tool.value = state.__tool;
+  }
+
+  function refresh() {
+    let done = 0, n = 0;
+    document.querySelectorAll("input[type=checkbox][data-k]").forEach(b => {
+      const lab = b.closest("label");
+      if (lab.style.display === "none") return;
+      n++; if (b.checked) done++;
+      lab.classList.toggle("done", b.checked);
+    });
+    const pct = n ? Math.round(done / n * 100) : 0;
+    document.getElementById("bar").style.width = pct + "%";
+    document.getElementById("barLabel").textContent = "確認 " + done + " / " + n + " 完了（" + pct + "%）";
+  }
+
+  function addDays(s, d) {
+    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s.trim());
+    if (!m) return null;
+    const dt = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    if (dt.getUTCMonth() !== +m[2] - 1 || dt.getUTCDate() !== +m[3]) return null;
+    dt.setUTCDate(dt.getUTCDate() + d);
+    return dt;
+  }
+  function fmt(dt) { return dt.getUTCFullYear() + "-" + String(dt.getUTCMonth() + 1).padStart(2, "0") + "-" + String(dt.getUTCDate()).padStart(2, "0"); }
+
+  let schedRows = [];
+  function sched() {
+    const tb = document.getElementById("sched");
+    tb.querySelectorAll("tr:not(:first-child)").forEach(r => r.remove());
+    schedRows = [];
+    const dates = (state["v-dates"] || "").split("\n").map(s => s.trim()).filter(Boolean);
+    const p = parseInt(state["v-plan"], 10), s = parseInt(state["v-slide"], 10), q = parseInt(state["v-survey"], 10);
+    const bad = dates.filter(d => !addDays(d, 0));
+    if (bad.length) schedRows.push(["—", "日付の形が読めない行は回の数に入れていません：" + bad.join("、") + "（例 2027-06-10）"]);
+    const ok = dates.filter(d => addDays(d, 0)).sort((a, b) => addDays(a, 0) - addDays(b, 0));
+    if (ok.length && !isNaN(p)) schedRows.push([fmt(addDays(ok[0], -p)), "研修計画書"]);
+    ok.forEach((d, i) => {
+      if (!isNaN(s)) schedRows.push([fmt(addDays(d, -s)), "第" + (i + 1) + "回の研修資料"]);
+      schedRows.push([fmt(addDays(d, 0)), "第" + (i + 1) + "回 実施"]);
+      if (!isNaN(q)) schedRows.push([fmt(addDays(d, q)), "第" + (i + 1) + "回のアンケート結果"]);
+    });
+    schedRows.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+    if (!schedRows.length) schedRows.push(["—", "実施日と日数を入れると、提出の期限がここに並びます"]);
+    schedRows.forEach(r => {
+      const tr = document.createElement("tr");
+      r.forEach(c => { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+  }
+
+  fields().forEach(el => {
+    const ev = el.type === "checkbox" ? "change" : "input";
+    el.addEventListener(ev, () => {
+      state[el.dataset.k] = el.type === "checkbox" ? el.checked : el.value;
+      save(); refresh();
+      if (el.dataset.k.indexOf("v-") === 0) sched();
+    });
+  });
+  tool.addEventListener("change", applyTool);
+
+  const msg = t => { document.getElementById("msg").textContent = t; };
+
+  document.getElementById("sampleBtn").addEventListener("click", () => {
+    const has = Object.keys(state).some(k => k !== "__tool" && state[k] && state[k] !== false);
+    if (has && !confirm("入力済みの内容を見本で置き換えます。よろしいですか？")) return;
+    const t = tool.value;
+    state = { __tool: t };
+    Object.keys(SAMPLE).forEach(k => { state[k] = SAMPLE[k]; });
+    ["env:a-env", "g1:d-g1", "g2:d-g2", "g3:d-g3", "g4:d-g4", "e3:e-3w", "plan:d-plan", "e4:e-4w"].forEach(p => {
+      const [e, k] = p.split(":"); state[k] = EG[t][e].replace(/^例：/, "");
+    });
+    state.__sample = t;
+    save(); load(); applyTool();
+    msg("見本（架空市の係長級向け研修・全3回）を読み込みました。道具を切り替えてから読み込むと、その道具の見本になります。");
+  });
+
+  function mdEsc(s) { return String(s || "").replace(/\|/g, "\\|").replace(/\n/g, "<br>"); }
+  function v(k) { return (state[k] || "").trim(); }
+  function chk(k) { return state[k] ? "[x]" : "[ ]"; }
+  function checks(sec) {
+    return [...sec.querySelectorAll("input[type=checkbox][data-k]")]
+      .filter(b => b.closest("label").style.display !== "none")
+      .map(b => "- " + chk(b.dataset.k) + " " + b.closest("label").querySelector("span").firstChild.textContent.trim()).join("\n");
+  }
+
+  document.getElementById("mdBtn").addEventListener("click", () => {
+    const secs = document.querySelectorAll("section[data-stage]");
+    const toolName = tool.options[tool.selectedIndex].text;
+    const L = [];
+    L.push("# " + (v("a-name") || "生成AI研修") + " 設計書（ADDIE）", "", "- 主催・発注者：" + v("a-owner"), "- 研修で扱う道具：" + toolName, "");
+    L.push("## 1. 分析", "", "### 受講者", v("a-learners"), "", "### 業務上の困りごと", v("a-pain"), "", "### 研修で扱う業務", v("a-tasks"), "", "### 使える環境", v("a-env"), "", "### 扱ってよい情報の区分", v("a-data"), "", "### 確認", checks(secs[0]), "");
+    L.push("## 2. 設計", "", "### 到達目標", "", "| 観点 | 到達目標 |", "|---|---|",
+      "| 任せる | " + mdEsc(v("d-g1")) + " |", "| 伝える | " + mdEsc(v("d-g2")) + " |", "| 見極める | " + mdEsc(v("d-g3")) + " |", "| 責任を持つ | " + mdEsc(v("d-g4")) + " |", "",
+      "### 構成", "", "- 回数：" + v("d-count"), "- 1回の時間：" + v("d-time"), "- 形式：" + v("d-form"), "", v("d-plan"), "", "### 確認", checks(secs[1]), "");
+    L.push("## 3. 開発", "", "### 提出の期限", "", "| 期限 | 提出するもの |", "|---|---|");
+    schedRows.forEach(r => L.push("| " + r[0] + " | " + mdEsc(r[1]) + " |"));
+    L.push("", "### 確認", checks(secs[2]), "");
+    L.push("## 4. 実施", "", "### 確認", checks(secs[3]), "", "### 実施の記録", "", "| 日付・回 | 参加 | 出た質問・詰まったところ | 次回への直し |", "|---|---|---|---|");
+    [1, 2, 3].forEach(i => { if (v("i-r" + i + "d") || v("i-r" + i + "q")) L.push("| " + mdEsc(v("i-r" + i + "d")) + " | " + mdEsc(v("i-r" + i + "n")) + " | " + mdEsc(v("i-r" + i + "q")) + " | " + mdEsc(v("i-r" + i + "f")) + " |"); });
+    L.push("", "## 5. 評価", "", "| 段階 | 何を測るか | いつ | 誰が |", "|---|---|---|---|");
+    [["反応", 1], ["学習（理解）", 2], ["行動", 3], ["成果", 4]].forEach(([n, i]) => L.push("| " + n + " | " + mdEsc(v("e-" + i + "w")) + " | " + mdEsc(v("e-" + i + "t")) + " | " + mdEsc(v("e-" + i + "p")) + " |"));
+    L.push("", "### ルーブリック", "", "| 観点 | できている | 一部できている | まだできていない |", "|---|---|---|---|");
+    [["任せる", 1], ["伝える", 2], ["見極める", 3], ["責任を持つ", 4]].forEach(([n, i]) => L.push("| " + n + " | " + mdEsc(v("e-r" + i + "a")) + " | " + mdEsc(v("e-r" + i + "b")) + " | " + mdEsc(v("e-r" + i + "c")) + " |"));
+    L.push("", "### 次の研修への改善", v("e-next"), "", "### 確認", checks(secs[4]), "");
+    const blob = new Blob([L.join("\n")], { type: "text/markdown" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "training-design.md";
+    document.body.appendChild(a); a.click(); a.remove();
+    msg("Markdownを書き出しました（training-design.md）。");
+  });
+
+  document.getElementById("printBtn").addEventListener("click", () => window.print());
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    if (confirm("入力とチェックを全て消去しますか？")) {
+      const t = tool.value; state = { __tool: t }; save(); load(); applyTool(); msg("");
+    }
+  });
+
+  load(); applyTool();
+</script>
+</body>
+</html>

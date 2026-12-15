@@ -57,6 +57,19 @@ FDEは「現場に入る」ことが前提の職種ですが、閉域環境（�
 - 支援はリモート中心（チャットでの質問、週1回のオンライン相談、提出物のレビュー）とし、現地での対応が要る場面は事前に相談して決める前提です。
 - 答えられないときは答えを作らずに人へ渡す、という設計の考え方は、[窓口一次対応エージェントの設計書](https://github.com/takashi-101/madoguchi-kaito/blob/main/docs/first-response-design.md) と共通です。
 
+## 生成AI研修 ADDIE設計キット（training-design.html）
+
+[training-design.html](training-design.html) は、業務で生成AIを使う研修を、分析・設計・開発・実施・評価（ADDIE）の順に組み立てる記入用シートです。研修で扱う道具を「Microsoft 365 Copilot」と「Claude Cowork」で切り替えると、記入例と確認項目が入れ替わります。
+
+- **分析**：受講者・業務上の困りごと・使える環境・扱ってよい情報の区分を書き出します。研修の仕様書が事前のニーズ把握を求めていなくても、ここを空けずに設計に入るための段階です。
+- **設計**：到達目標を、受講者を主語にした「〜できる」の形で、AI Fluency Framework の4つのD（任せる・伝える・見極める・責任を持つ）ごとに書きます。受講者の意欲の設計（ARCSモデル）の確認もあります。
+- **開発**：各回の実施日を入れると、研修計画書・研修資料・アンケート結果の提出期限が並びます。日数の初期値は、福岡市の研修委託の提案仕様書の例（計画書は最初の研修の30日前、資料は遅くとも開講の2週間前、アンケート結果は研修実施後1週間以内）で、このキットでは資料とアンケートの期限を各回に当てはめています。契約に合わせて書き換えます。
+- **実施**：研修の間の質問の受け方と、各回の記録（出た質問・次回への直し）を残します。
+- **評価**：カークパトリックの4段階（反応・学習・行動・成果）ごとに、何を・いつ・誰が測るかを決めます。演習の提出物は、設計と同じ4つの観点で3段階のルーブリックにより採点します。
+- 「見本を読み込む」で、架空の市の係長級向け研修（全3回）が入ります。記入した内容はMarkdownで書き出せます。
+
+[AIエージェント開発研修の技術支援ジョブエイド](academy-support.html) が「受講者が作るエージェントを支える側」の確認手順なのに対して、このキットは「研修そのものを設計する側」のシートです。
+
 ## チェックリストの構成について
 
 本チェックリストと関連ツールは、導入支援の工程（業務理解・課題特定 → 設計 → 実装 → 定着 → 成果）に沿って整理しています。あわせて、第三者が同じ手順で結果を確かめられること（再現性）を重視し、各工程の成果物を検証できる形で残すようにしています。
@@ -68,7 +81,7 @@ FDEは「現場に入る」ことが前提の職種ですが、閉域環境（�
 | 1. 業務理解・課題特定 | ジョブエイドのフェーズ0〜1（契約条項・データ区分・環境の同等性のヒアリング） |
 | 2. 設計 | 配置判定（cloud-or-local.html）、利用経路判定（network-ai-route.html）、kの値を変えた実測による方式選定（rag.py）、モデルの受け入れ検査（model-check/） |
 | 3. 実装 | WSLのメモリ割り当て7.6GBで動く構成（genai/）、導入先の担当者が実行する前提の手順書（フェーズ3） |
-| 4. 定着（教育・指導） | 技術職以外の利用者向けのブラウザUI、運用の引き渡し（フェーズ5）、AIエージェント開発研修の技術支援（academy-support.html） |
+| 4. 定着（教育・指導） | 技術職以外の利用者向けのブラウザUI、運用の引き渡し（フェーズ5）、AIエージェント開発研修の技術支援（academy-support.html）、研修の設計（training-design.html） |
 | 5. 成果（KPI） | 原典との照合による検収（check.py）、非送信の証跡（evidence.py）、実測値の記録 |
 | 再現性 | コード・手順・実測値の公開、SHA-256による文書・モデルの同一性確認、ハッシュチェーンの再検証（誰でも verify を再実行できる） |
 
@@ -86,6 +99,29 @@ FDEは「現場に入る」ことが前提の職種ですが、閉域環境（�
 | 生成AI・LLMの実装（RAG・エージェント・MCP） | 研修支援：知識源から答えないときの確かめ方（つまずき集） | Coursera（認定：IBM）「AI Agents Using RAG and LangChain」2026年11月1日 | https://www.credly.com/badges/84ee7915-f9bc-472c-9439-a7e28d7a0731 |
 | 生成AI・LLMの実装（RAG・エージェント・MCP） | 同上 | Coursera（認定：IBM）「Advanced RAG with Vector Databases and Retrievers」2026年11月1日 | https://www.credly.com/badges/7c64d545-bd2a-41f1-8162-d2375bc131b2 |
 | ソフトウェア開発（テスト・CI・コンテナ） | 研修支援：設計から引き継ぎまでの段階の分け方 | Amazon Web Services Training and Certification「AWS Knowledge: AI Driven Development Lifecycle Foundations – Training Badge」2026年11月20日 | https://www.credly.com/badges/3801d63c-ba24-465d-a2ef-ecf568b07dad |
+| 業務改革・AX推進（課題の整理から定着まで） | 研修設計：受講者と業務の分析、人材育成の目標（`training-design.html`） | Coursera（認定：IBM）「Generative AI for Human Resources Specialization」2026年11月12日 | https://www.credly.com/badges/4d289c83-158e-42c8-aca3-debc4f182d11 |
+| 業務改革・AX推進（課題の整理から定着まで） | 研修設計：組織の目標と研修の効果の測り方を結ぶ（分析・評価） | Coursera（認定：IBM）「GenAI for Executives & Business Leaders: An Introduction」2026年11月11日 | https://www.credly.com/badges/acae2f38-38fa-41dd-95b5-6d14cbafb5be |
+| 業務改革・AX推進（課題の整理から定着まで） | 同上 | Coursera（認定：IBM）「GenAI for Execs & Business Leaders: Integration Strategy」2026年11月11日 | https://www.credly.com/badges/aacbf110-1ba4-49aa-954a-6104a4c0df7c |
+| 生成AIの業務活用 | 研修設計：到達目標と教材の組み立て（設計・開発） | Coursera（認定：IBM）「Generative AI for Education Professionals Specialization」2026年11月11日 | https://www.credly.com/badges/ad54eb90-54f3-4b9c-b549-33d2a83596fc |
+| 生成AIの業務活用 | 同上 | Coursera（認定：IBM）「Generative AI: Empowering Modern Education」2026年11月11日 | https://www.credly.com/badges/6580eed5-d259-4699-9d2d-d4193d394f71 |
+| セキュリティ・ガバナンス | 研修設計：扱ってよい情報の区分（分析）と、責任を持つの到達目標 | Coursera（認定：IBM）「Generative AI Essentials for Cybersecurity」2026年11月9日 | https://www.credly.com/badges/24838694-d93a-4a2c-a1ee-d5e2647724c9 |
+
+研修設計キットの裏付けは、Credly の外にもあります。
+
+| 段階 | 発行元・名称・発行日 | 照会先 |
+|---|---|---|
+| 設計・開発 | Anthropic（Claude Academy）「Teaching AI Fluency」2026年3月28日 | https://academy.claude.com/verify/ea2484e74e24961d875ddd534051935d |
+| 設計・開発 | Anthropic（Claude Academy）「AI Fluency for educators」2026年3月28日 | https://academy.claude.com/verify/f9c87795c600940d68b35910d73230ce |
+| 設計 | Anthropic（Claude Academy）「AI Fluency: Framework and foundations」2026年3月20日 | https://academy.claude.com/verify/df694ff5dad7aba9f7d32675b17478cc |
+| 実施（道具の切り替え） | Anthropic（Claude Academy）「Introduction to Claude Cowork」2026年4月9日 | https://academy.claude.com/verify/13ddc0674267d4bff3823759ec53e7c2 |
+| 設計（見極める） | Anthropic（Claude Academy）「AI capabilities and limitations」2026年4月10日 | https://academy.claude.com/verify/0e36649b0118e2a3a97d0cfa8e86e53c |
+| 分析 | OpenAI Academy「Scope AI Solutions」2026年12月1日 | https://oaiacademy.credential.net/4a3d003a-4803-41a0-b487-52da03aebac8 |
+| 評価（演習の提出物で、AIの出力の確かめ方を採点する観点） | OpenAI Academy「Evaluate AI Applications」2026年12月1日 | https://oaiacademy.credential.net/6137e93d-e84b-4d69-aa0c-009dbad726b6 |
+| 設計・開発 | OpenAI Academy「AI for Educators」2026年12月2日 | https://oaiacademy.credential.net/a02d0ff9-c211-493c-92eb-5a73eed9e519 |
+
+Microsoft 365 Copilot 側の記入例と確認項目は、Microsoft Learn のラーニングパス「MS-4007: Discover how to drive enablement of Microsoft 365 Copilot in your organization」「Prepare security and compliance to support Microsoft 365 Copilot」「Explore Microsoft 365 Copilot Chat」に基づいています。教材の設計・開発には、教える準備のラーニングパス「Prepare to teach」10件（AI-900・SC-900 ほか）の学習も使っています。
+
+研修の実施の記録：NPO法人関西イー・エルダー スキルアップ講座「公金キャッシュレス」講師（2026年9月26日・オンライン）。デジタル庁「デジタル推進委員」（2025年12月任命）。
 
 Copilot Studio の対応表は、Microsoft Learn のラーニングパス「Microsoft Copilot Studio を使用したエージェントの作成と公開」（2025年12月3日完了）の学習と、Microsoft Learn の公式ドキュメント（2026年12月時点）で確かめています（Microsoft Learn は Credly の外にあるため、上の表には載せていません）。
 
