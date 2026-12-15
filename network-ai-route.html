@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生成AI利用経路判定エイド（ネットワーク分離の自治体向け）</title>
+<style>
+  :root {
+    --bg: #f5f4f0; --card: #fff; --ink: #23211d; --sub: #6f6a60;
+    --line: #e2dfd8; --accent: #2f5d3a;
+    --ok: #2f5d3a; --cond: #8a5a1e; --ng: #7a2e2e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 16px; background: var(--bg); color: var(--ink);
+    font-family: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+    line-height: 1.75; font-size: 15px;
+  }
+  main { max-width: 780px; margin: 0 auto; }
+  h1 { font-size: 21px; margin: 0 0 4px; }
+  .lead { color: var(--sub); font-size: 13px; margin: 0 0 20px; }
+  .lead a { color: var(--accent); }
+  section, .result {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 18px 20px; margin-bottom: 14px;
+  }
+  h2 { font-size: 15px; margin: 0 0 2px; }
+  .qnote { font-size: 12.5px; color: var(--sub); margin: 0 0 10px; }
+  label.opt {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 7px 8px; border-radius: 6px; cursor: pointer;
+  }
+  label.opt:hover { background: var(--bg); }
+  input[type=radio] { margin-top: 6px; accent-color: var(--accent); }
+  .route {
+    border: 1px solid var(--line); border-left-width: 6px;
+    border-radius: 8px; padding: 10px 14px; margin: 10px 0;
+  }
+  .route h3 { font-size: 14.5px; margin: 0 0 2px; display: flex; gap: 8px; align-items: center; }
+  .mark {
+    display: inline-block; min-width: 4.5em; text-align: center;
+    padding: 1px 10px; border-radius: 999px; color: #fff; font-size: 12px; font-weight: 700;
+  }
+  .route p { margin: 4px 0 0; font-size: 13.5px; }
+  .route .why { color: var(--sub); font-size: 12.5px; }
+  .checks { font-size: 13px; }
+  .checks li { margin: 2px 0; }
+  ul { margin: 8px 0; padding-left: 22px; }
+  .caveat { background: var(--bg); border-radius: 8px; padding: 10px 14px;
+            font-size: 12.5px; color: var(--sub); margin-top: 14px; }
+  footer { color: var(--sub); font-size: 12px; margin-top: 24px; }
+  footer a { color: var(--accent); }
+  footer li { margin: 4px 0; }
+  @media print { body { background: #fff; } section, .result, .route { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>生成AI利用経路判定エイド</h1>
+  <p class="lead">ネットワークを分離している自治体で、職員の端末から生成AIをどの経路で使えるかを整理する。
+  総務省の公開資料に基づく参考ツール（法的助言ではない）。すべてこのページ内で完結し、外部送信はない。
+  置き場所の判定（約款型クラウド／専用環境／ローカル）は <a href="cloud-or-local.html">生成AI配置判定エイド</a> を使う。</p>
+
+  <section>
+    <h2>Q1. 自団体のネットワーク構成モデルは？</h2>
+    <p class="qnote">「三層の対策」で、主に使う業務端末をどこに置いているか。分からなければ情報政策担当課に確認する。</p>
+    <label class="opt"><input type="radio" name="model" value="a"><span><b>αモデル</b>：業務端末はLGWAN接続系。インターネット接続系とは無害化通信（画面転送等）でつなぐ</span></label>
+    <label class="opt"><input type="radio" name="model" value="a2"><span><b>α'モデル</b>：αモデルに加え、LGWAN接続系の端末から、ISMAPに登録された特定のクラウドサービスに直接つなぐ（ローカルブレイクアウト）</span></label>
+    <label class="opt"><input type="radio" name="model" value="b"><span><b>βモデル</b>：業務端末はインターネット接続系。LGWAN接続系の業務システムは分割した経路（画面転送等）を通して使う</span></label>
+    <label class="opt"><input type="radio" name="model" value="b2"><span><b>β'モデル</b>：βモデルに加え、文書管理・財務会計等の業務システムもインターネット接続系に置く</span></label>
+  </section>
+
+  <section>
+    <h2>Q2. 生成AIに入力したい情報の機密性は？</h2>
+    <p class="qnote">番号ではなく、下の説明の中身で選ぶ（分類の付け方は団体によって異なることがある）。説明は総務省ガイドブックの整理を要約したもの。</p>
+    <label class="opt"><input type="radio" name="level" value="1"><span><b>機密性1</b>：機密性2・3に当たらない情報（公表済みの資料など）</span></label>
+    <label class="opt"><input type="radio" name="level" value="2"><span><b>機密性2</b>：機密性3ほどではないが、直ちに公表することは想定していない情報</span></label>
+    <label class="opt"><input type="radio" name="level" value="3c"><span><b>機密性3C</b>：3Bほどの保護は要らないが、公表は想定せず、扱いに注意が要る情報</span></label>
+    <label class="opt"><input type="radio" name="level" value="3b"><span><b>機密性3B</b>：漏えいすると個人の権利利益を大きく損なうおそれがある情報</span></label>
+    <label class="opt"><input type="radio" name="level" value="3a"><span><b>機密性3A</b>：行政文書管理ガイドラインの秘密文書に当たる情報</span></label>
+  </section>
+
+  <div class="result" id="result" hidden>
+    <h2 id="rtitle"></h2>
+    <div id="routes"></div>
+    <div class="checks" id="vdi" hidden>
+      <h2 style="margin-top:14px">画面転送（仮想デスクトップ）で使う場合の確認点</h2>
+      <ul>
+        <li>LGWAN接続系とインターネット接続系の間で、コピー＆ペーストやファイルの受け渡しがどこまで許されているか（設定と規程の両方）</li>
+        <li>仮想デスクトップ側の生成AIに入力した内容が、誰のアカウントで、どのテナントに残るか</li>
+        <li>入力内容を学習に使わない設定（オプトアウト）になっているか</li>
+        <li>仮想デスクトップの利用ログ（誰が・いつ・どこへ接続したか）を後から確認できるか</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="caveat">
+    このツールは判定の「たたき台」であり、最終判断は各団体の情報セキュリティポリシーとリスク評価による。
+    「使える」と出た経路でも、利用できる生成AIサービスの指定や研修受講などの利用ルールは別途必要。
+    迷う場合は、より厳しい側に倒すこと。
+  </div>
+
+  <footer>
+    根拠とした公開資料:
+    <ul>
+      <li><a href="https://www.soumu.go.jp/main_content/001069305.pdf">総務省「自治体におけるAI活用・導入ガイドブック＜導入手順編＞」（令和7年12月・第4版）</a> 4.4 要機密情報（機密性ごとのクラウド利用の条件、3Cのインターネット接続系での取扱い、学習させない仕組み）。この表は情報セキュリティポリシーガイドラインの令和7年3月28日改定版に基づく</li>
+      <li><a href="https://www.soumu.go.jp/main_content/001069408.pdf">総務省「地方公共団体における情報セキュリティポリシーに関するガイドライン」概要資料（令和8年度。ガイドライン本体は令和8年3月27日改定）</a>（三層の対策、β・β'モデル、無害化通信と画面転送、α'モデル）</li>
+      <li><a href="https://www.soumu.go.jp/main_content/000942579.pdf">総務省 検討会中間報告（令和6年3月）</a>（α'モデルはWeb会議等の目的で特定のクラウドサービスを使うための対策として規定。接続先はISMAPに登録されたクラウドサービスに限定）</li>
+      <li><a href="https://www.soumu.go.jp/main_content/001094216.pdf">総務省 検討会（第23回・令和8年9月9日）議事概要</a>：ゼロトラスト基盤のワーキンググループ設置が議題となっており、三層の対策そのものが今後見直される可能性がある</li>
+    </ul>
+    ローカルLLM側の実装と非送信証跡は <a href="https://github.com/takashi-101/local-llm-record">local-llm-record</a> を参照。
+  </footer>
+</main>
+<script>
+  // 経路の定義
+  const ROUTES = {
+    asp:   "LGWAN-ASPの生成AIサービス",
+    inet:  "インターネット上の生成AIサービス",
+    lbo:   "ローカルブレイクアウトでクラウドの生成AIに直接",
+    local: "庁内・閉域のローカルLLM"
+  };
+  const MARK = {
+    ok:   { label: "使える",   color: "var(--ok)" },
+    cond: { label: "条件付き", color: "var(--cond)" },
+    ng:   { label: "使えない", color: "var(--ng)" }
+  };
+
+  // 機密性ごとのクラウド利用条件（ガイドブック4.4の要約）
+  const STRICT = "公開資料にこの組み合わせの整理はないため、より厳しい側に倒して使わない扱いにしている。";
+  const CLOUD = {
+    "1":  { st: "ok",   why: "機密性1は、約款に同意するだけで使えるクラウドサービスも利用できる。" },
+    "2":  { st: "cond", why: "機密性2は、アクセス制御と暗号化ができるサービスに限る。約款への同意だけで使えるサービスでは扱えない。" },
+    "3c": { st: "cond", why: "機密性3Cは、ISMAP登録のサービスにアクセス制御・暗号化等を加えて使う。ガイドライン第4編（クラウド利用等に関する特則）の追加の対策も確認する。" },
+    "3b": { st: "cond", why: "機密性3Bは、ISMAP登録のサービスにアクセス制御・暗号化等を加えて使う。ガイドライン第4編（クラウド利用等に関する特則）の追加の対策も確認する。" },
+    "3a": { st: "ng",   why: "機密性3Aは、行政文書管理ガイドラインと統一基準に則って扱うものとされ、極秘文書はインターネットにつながない機器に保存することになっている。クラウドの経路については整理がないため、より厳しい側に倒して使わない扱いにしている。" }
+  };
+  const OPTOUT = "クラウドなど外部のサービスを通る経路では、入力内容を学習に使わせない設定（オプトアウト）が前提。";
+
+  function judge() {
+    const g = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value;
+    const model = g("model"), level = g("level");
+    if (model == null || level == null) return;
+
+    const cloud = CLOUD[level];
+    const isA = (model === "a" || model === "a2");
+    const rows = [];
+    const add = (key, st, how, why) => rows.push({ key, st, how, why });
+
+    // 1. LGWAN-ASP
+    if (level === "3a") {
+      add("asp", "ng", "", cloud.why);
+    } else {
+      const how = isA
+        ? "LGWAN接続系の業務端末から、そのまま使う。"
+        : "業務端末はインターネット接続系にあるため、分割した経路（画面転送等）でLGWAN接続系に入って使う。";
+      add("asp", cloud.st === "ok" ? "ok" : "cond", how,
+          cloud.why + " LGWAN-ASPであっても、サービスごとにこの条件を満たすかを確かめる。");
+    }
+
+    // 2. インターネット上の生成AI
+    if (level === "3a") {
+      add("inet", "ng", "", cloud.why);
+    } else if (level === "3b") {
+      add("inet", "ng", "", "公開資料でインターネット接続系での取扱いが整理されているのは3Cまで（β'モデルの対策が前提）。3Bについては整理がないため、より厳しい側に倒して使わない扱いにしている。");
+    } else if (level === "3c") {
+      if (model === "b2") {
+        add("inet", "cond", "インターネット接続系の業務端末から使う。",
+            "3Cは、β'モデルでインターネット接続系に求められる対策を実施していれば、インターネット接続系で扱える。そのうえで、ISMAP登録のサービスにアクセス制御・暗号化等を加えて使う。");
+      } else {
+        add("inet", "ng", "", "3Cをインターネット接続系で扱えるのは、β'モデルの対策を実施している場合に限られる。");
+      }
+    } else {
+      const how = isA
+        ? "LGWAN接続系の端末から画面転送でインターネット接続系の仮想デスクトップに入り、そこで使う。"
+        : "インターネット接続系の業務端末から、そのまま使う。";
+      add("inet", cloud.st, how, cloud.why);
+    }
+
+    // 3. ローカルブレイクアウト（α'のみ）
+    if (model !== "a2") {
+      add("lbo", "ng", "", "ローカルブレイクアウトの経路は、α'モデルを採用している団体だけのもの。");
+    } else if (level === "1" || level === "2") {
+      add("lbo", "cond", "LGWAN接続系の端末から、団体が指定したクラウドサービスに直接つなぐ。",
+          "α'モデルでつなげる先は、ISMAPに登録されたクラウドサービスに限られる（約款型でも、ISMAPに登録がなければこの経路では使えない）。また、α'モデルはWeb会議等の目的で規定されたもので、生成AIを対象に加えるかは団体のリスク評価と指定による。"
+          + (level === "2" ? " " + cloud.why : ""));
+    } else {
+      add("lbo", "ng", "", level === "3a" ? cloud.why
+          : "α'モデルはWeb会議等の利用を想定して規定されたもので、機密性3の情報を載せる使い方は公開資料で整理されていない。より厳しい側に倒して使わない扱いにしている。");
+    }
+
+    // 4. ローカルLLM
+    if (level === "3a") {
+      add("local", "cond", "インターネットにつながない機器の中でだけ動かす。",
+          "極秘文書はインターネットにつながない機器に保存することになっており、ローカルLLMはこの条件のまま動かせる。モデルの取得だけは事前にネット接続が要るため、その工程を分けて手順化する。");
+    } else {
+      add("local", "ok",
+          isA ? "LGWAN接続系のサーバー、またはネットワークから切り離した機器で動かす。"
+              : "LGWAN接続系のサーバー、またはネットワークから切り離した機器で動かす。インターネット接続系の業務端末からは、分割した経路（画面転送等）を通して使う。",
+          "外部に送信しないため、機密性による制約を最も受けにくい。ただし回答の精度と処理速度は機材に左右されるため、用途に足りるかを実測で確かめる。");
+    }
+
+    // 描画
+    const order = { ok: 0, cond: 1, ng: 2 };
+    rows.sort((x, y) => order[x.st] - order[y.st]);
+    const html = rows.map(r => {
+      const m = MARK[r.st];
+      return `<div class="route" style="border-left-color:${m.color}">
+        <h3><span class="mark" style="background:${m.color}">${m.label}</span>${ROUTES[r.key]}</h3>
+        ${r.how ? `<p>${r.how}</p>` : ""}
+        <p class="why">${r.why}</p>
+      </div>`;
+    }).join("");
+    const usable = rows.filter(r => r.st !== "ng").length;
+    document.getElementById("rtitle").textContent = `使える可能性のある経路：${usable}つ`;
+    document.getElementById("routes").innerHTML = `<p class="qnote">${OPTOUT}</p>` + html;
+    const viaVdi = rows.some(r => r.st !== "ng" && /画面転送/.test(r.how));
+    document.getElementById("vdi").hidden = !viaVdi;
+    const res = document.getElementById("result");
+    res.hidden = false;
+    res.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  document.querySelectorAll("input[type=radio]").forEach(r =>
+    r.addEventListener("change", judge));
+</script>
+</body>
+</html>
